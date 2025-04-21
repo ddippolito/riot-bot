@@ -17,7 +17,7 @@ class ScheduleCog(commands.Cog):
         self.monthly_event = "Monthly D&D One-Shot: Last Sunday of each month"
 
     @app_commands.command(name="schedule", description="View the weekly streaming schedule")
-    async def schedule(self, interaction: discord.Interaction):
+    async def show_schedule(self, interaction: discord.Interaction):
         """Display the weekly streaming schedule in an embed"""
         # Use the embed builder to create our schedule embed
         embed = EmbedBuilder.create_schedule_embed(self.schedule, self.monthly_event)
