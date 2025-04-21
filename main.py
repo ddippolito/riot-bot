@@ -16,7 +16,7 @@ class Bot(commands.Bot):
             intents=intents,
             help_command=None  # Disable default help
         )
-    
+
     async def setup_hook(self):
         """Called when the bot is starting up"""
         # Load all cogs
@@ -27,16 +27,16 @@ class Bot(commands.Bot):
                     print(f"Loaded extension: {filename}")
                 except Exception as e:
                     print(f"Failed to load extension {filename}: {e}")
-        
+
         # Sync app commands with Discord
         await self.tree.sync()
         print("Synced application commands")
-    
+
     async def on_ready(self):
         """Event triggered when bot is ready"""
         print(f"Bot is online! Logged in as {self.user}")
         print(f"Bot is in {len(self.guilds)} servers")
-        
+
         # Set custom status
         await self.change_presence(
             activity=discord.Activity(
@@ -50,3 +50,4 @@ bot = Bot()
 
 if __name__ == "__main__":
     bot.run(config.token)
+
