@@ -5,7 +5,7 @@ A Discord bot with various commands and features, built using discord.py.
 ## Features
 
 - `/hello` - A simple hello world command that responds with an embed
-- (More features to be added)
+- `/schedule` - Displays weekly streaming schedule with upcoming dates and times
 
 ## Setup
 
@@ -34,8 +34,10 @@ A Discord bot with various commands and features, built using discord.py.
 - `main.py` - Entry point and bot initialization
 - `cogs/` - Command modules organized as cogs
   - `hello.py` - Hello world command implementation
+  - `schedule.py` - Streaming schedule command implementation
 - `utils/` - Utility modules
   - `config.py` - Configuration and environment management
+  - `embeds.py` - Reusable embed formatting utilities
 - Additional modules will be added as the project grows
 
 ### Adding New Commands
