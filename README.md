@@ -4,7 +4,6 @@ A Discord bot with various commands and features, built using discord.py.
 
 ## Features
 
-- `/hello` - A simple hello world command that responds with an embed
 - `/schedule` - Displays weekly streaming schedule with upcoming dates and times
 
 ## Setup
@@ -27,13 +26,17 @@ A Discord bot with various commands and features, built using discord.py.
    python main.py
    ```
 
+5. **Run tests (optional)**
+   ```bash
+   python run_tests.py
+   ```
+
 ## Development
 
 ### Project Structure
 
 - `main.py` - Entry point and bot initialization
 - `cogs/` - Command modules organized as cogs
-  - `hello.py` - Hello world command implementation
   - `schedule.py` - Streaming schedule command implementation
 - `utils/` - Utility modules
   - `config.py` - Configuration and environment management
@@ -63,6 +66,21 @@ class MyCog(commands.Cog):
 async def setup(bot):
     await bot.add_cog(MyCog(bot))
 ```
+
+### Testing
+
+The bot includes a simple test suite to verify functionality:
+
+1. **Test Structure**
+   - Tests are located in the `tests/` directory
+   - Each command/feature has its own test file named `test_*.py`
+   - Common test utilities are available in `tests/test_utils.py`
+
+2. **Running Tests**
+   - Run all tests with: `python run_tests.py`
+   - Run specific tests with: `python -m unittest tests.test_schedule`
+
+For examples of how to write tests, see the existing test files in the `tests/` directory.
 
 ## Bot Permissions
 

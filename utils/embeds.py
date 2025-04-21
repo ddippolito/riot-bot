@@ -11,29 +11,10 @@ class EmbedBuilder:
         embed = discord.Embed(
             title=title,
             description=description,
-            color=color,
-            timestamp=datetime.datetime.now()
+            color=color
         )
-        return embed
-    
-    @staticmethod
-    def create_hello_embed(user):
-        """Create a hello world embed for a specific user"""
-        embed = discord.Embed(
-            title="Hello World!",
-            description=f"Welcome, {user.mention}! This is a custom embed from your bot.",
-            color=discord.Color.green(),
-            timestamp=datetime.datetime.now()
-        )
-        
-        # Add fields and footer
-        embed.add_field(
-            name="Command Usage", 
-            value="You've successfully used the `/hello` command!", 
-            inline=False
-        )
-        embed.set_footer(text=f"Requested by {user.name}")
-        
+        # Set timestamp manually
+        embed.timestamp = datetime.datetime.now()
         return embed
     
     @staticmethod
@@ -43,9 +24,10 @@ class EmbedBuilder:
         embed = discord.Embed(
             title="📺 Weekly Stream Schedule",
             description="Here's when I'll be streaming this week!",
-            color=discord.Color.purple(),
-            timestamp=datetime.datetime.now()
+            color=discord.Color.purple()
         )
+        # Set timestamp manually
+        embed.timestamp = datetime.datetime.now()
         
         # Get current day and date info
         today = datetime.datetime.now()
