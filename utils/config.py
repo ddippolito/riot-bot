@@ -5,13 +5,18 @@ class Config:
     """Configuration loader for the bot"""
 
     def __init__(self):
-        # Load environment variables
-        load_dotenv()
+        # Load environment variables from .env file if it exists
+        # This won't override existing environment variables
+        load_dotenv(override=False)
 
-        # Bot token from env
-        self.token = os.getenv('DISCORD_BOT_TOKEN')
+        # Try multiple possible environment variable names
+        self.token = os.getenv('DISCORD_BOT_TOKEN') or os.getenv('BOT_TOKEN') or os.getenv('DISCORD_TOKEN')
+
         if not self.token:
-            raise ValueError("No Discord token found. Make sure to create a .env file with DISCORD_BOT_TOKEN=your_token")
+            # List available environment variables for debugging
+            available_vars = [k for k in os.environ.keys() if not k.lower().contains('token')]
+            print(f"Available environment variables: {available_vars}")
+            raise ValueError("No Discord token found. Set the DISCORD_BOT_TOKEN environment variable")
 
         # Default values for emote tracker
         self.emote = os.getenv('EMOTE', '<a:riot_an:1300887950816448512>')
