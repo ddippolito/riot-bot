@@ -8,6 +8,8 @@ A Discord bot with various commands and features, built using discord.py.
 
 ## Setup
 
+### Local Development
+
 1. **Clone the repository**
 
 2. **Install dependencies**
@@ -30,6 +32,25 @@ A Discord bot with various commands and features, built using discord.py.
    ```bash
    python run_tests.py
    ```
+
+### Deployment on Railway
+
+1. **Create a Railway account** at [railway.app](https://railway.app/)
+
+2. **Create a new project** from your GitHub repository
+
+3. **Set environment variables** 
+   - Open your project settings in Railway
+   - Add the `DISCORD_BOT_TOKEN` environment variable with your Discord bot token
+   - Ensure the variable name is exactly `DISCORD_BOT_TOKEN`
+
+4. **Deploy the app**
+   - Railway will automatically deploy your app when you push to the repository
+   - You can also manually trigger a deployment from the Railway dashboard
+
+5. **Check logs for errors**
+   - If your bot doesn't start, check the logs in the Railway dashboard
+   - Look for messages about environment variables or token loading
 
 ## Development
 
