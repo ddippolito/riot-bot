@@ -13,9 +13,10 @@ class Config:
         self.token = os.getenv('DISCORD_BOT_TOKEN') or os.getenv('BOT_TOKEN') or os.getenv('DISCORD_TOKEN')
 
         if not self.token:
-            # List available environment variables for debugging
-            available_vars = [k for k in os.environ.keys() if not k.lower().contains('token')]
+            # List available environment variables for debugging (excluding any with 'token' for security)
+            available_vars = [k for k in os.environ.keys() if 'token' not in k.lower()]
             print(f"Available environment variables: {available_vars}")
+            print("TOKEN environment variables present: " + ", ".join([k for k in os.environ.keys() if 'token' in k.lower()]))
             raise ValueError("No Discord token found. Set the DISCORD_BOT_TOKEN environment variable")
 
         # Default values for emote tracker
