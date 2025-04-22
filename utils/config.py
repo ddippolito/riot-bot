@@ -13,18 +13,25 @@ class Config:
         self.token = os.getenv('DISCORD_BOT_TOKEN') or os.getenv('BOT_TOKEN') or os.getenv('DISCORD_TOKEN')
 
         if not self.token:
-            # List available environment variables for debugging (excluding any with 'token' for security)
-            available_vars = [k for k in os.environ.keys() if 'token' not in k.lower()]
-            print(f"Available environment variables: {available_vars}")
-            print("TOKEN environment variables present: " + ", ".join([k for k in os.environ.keys() if 'token' in k.lower()]))
             raise ValueError("No Discord token found. Set the DISCORD_BOT_TOKEN environment variable")
 
-        # Default values for emote tracker
+        # We've removed the riot interval functionality, but keeping emote for now
         self.emote = os.getenv('EMOTE', '<a:riot_an:1300887950816448512>')
-        self.max_emotes_per_user = int(os.getenv('MAX_EMOTES_PER_USER', '10'))
-        self.required_unique_users = int(os.getenv('REQUIRED_UNIQUE_USERS', '5'))
-        self.required_total_emotes = int(os.getenv('REQUIRED_TOTAL_EMOTES', '50'))
-        self.riot_interval = int(os.getenv('RIOT_INTERVAL', '600'))  # In seconds
+
+        # Twitch API config
+        self.twitch_enabled = os.getenv('TWITCH_ENABLED', 'false').lower() == 'true'
+        self.twitch_client_id = os.getenv('TWITCH_CLIENT_ID', '')
+        self.twitch_client_secret = os.getenv('TWITCH_CLIENT_SECRET', '')
+        self.twitch_username = os.getenv('TWITCH_USERNAME', '')
+
+        # Fallback schedule (used if Twitch not enabled or API call fails)
+        self.fallback_schedule = {
+            "Tuesday": {"game": "Monster Hunter Wilds", "start": "4pm", "end": "8pm", "timezone": "UK time"},
+            "Thursday": {"game": "Monster Hunter Wilds", "start": "4pm", "end": "8pm", "timezone": "UK time"},
+            "Friday": {"game": "Darkest Dungeon 2", "start": "4pm", "end": "8pm", "timezone": "UK time"},
+            "Sunday": {"game": "Variety/D&D", "start": "6pm", "end": "10pm", "timezone": "UK time"}
+        }
+        self.monthly_event = "Monthly D&D One-Shot: Last Sunday of each month"
 
 # Create a single instance to be imported
 config = Config()
