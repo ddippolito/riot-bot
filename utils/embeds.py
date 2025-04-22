@@ -18,6 +18,29 @@ class EmbedBuilder:
         return embed
 
     @staticmethod
+    def create_next_stream_embed(stream_info, day_name, date_str):
+        """Create an embed showing only the next upcoming stream"""
+        embed = discord.Embed(
+            title="📺 Next Stream",
+            description="Here's the next upcoming stream!",
+            color=discord.Color.purple()
+        )
+        # Set timestamp manually
+        embed.timestamp = datetime.datetime.now()
+        
+        # Format the stream information
+        time_str = f"{stream_info['start']} - {stream_info['end']}"
+        
+        # Add the field with stream details
+        embed.add_field(
+            name=f"📆 {day_name} • {date_str}",
+            value=f"**{stream_info['game']}**\n{time_str} UK time",
+            inline=False
+        )
+        
+        return embed
+        
+    @staticmethod
     def create_schedule_embed(schedule, monthly_event):
         """Create an embed showing the streaming schedule"""
         # Create a base embed
