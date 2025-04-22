@@ -51,7 +51,7 @@ class ScheduleCog(commands.Cog):
                 None, 
                 lambda: self.twitch.get_formatted_schedule(config.twitch_username)
             )
-            
+
             if success and schedule:
                 self.cached_schedule = schedule
                 self.last_fetch_time = now
@@ -60,7 +60,7 @@ class ScheduleCog(commands.Cog):
             else:
                 print("Failed to fetch schedule from Twitch API, using fallback")
                 return self.fallback_schedule
-                
+
         except Exception as e:
             print(f"Error fetching Twitch schedule: {e}")
             return self.fallback_schedule
@@ -70,20 +70,20 @@ class ScheduleCog(commands.Cog):
         """Display the weekly streaming schedule in an embed"""
         # Show typing indicator while fetching schedule
         await interaction.response.defer(thinking=True)
-        
+
         # Get the schedule (either from Twitch or fallback)
         schedule = await self.get_schedule()
-        
+
         # Use the embed builder to create our schedule embed
         embed = EmbedBuilder.create_schedule_embed(schedule, self.monthly_event)
-        
+
         # Add source footer to indicate where schedule came from
         source = "Twitch" if self.twitch_enabled and schedule != self.fallback_schedule else "Default"
         if embed.footer:
-            embed.footer.text += f" • Source: {source}"
+            embed.footer.text += f" • Source: {source} • Last updated: {datetime.datetime.now().strftime('%H:%M')}"
         else:
-            embed.set_footer(text=f"Source: {source}")
-            
+            embed.set_footer(text=f"Source: {source} • Last updated: {datetime.datetime.now().strftime('%H:%M')}")
+
         # Send the embed
         await interaction.followup.send(embed=embed)
 
