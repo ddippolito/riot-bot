@@ -5,6 +5,7 @@ A Discord bot with various commands and features, built using discord.py.
 ## Features
 
 - `/schedule` - Displays weekly streaming schedule with upcoming dates and times
+  - Can automatically fetch your schedule from Twitch (optional)
 
 ## Setup
 
@@ -23,12 +24,32 @@ A Discord bot with various commands and features, built using discord.py.
    DISCORD_BOT_TOKEN=your_discord_bot_token
    ```
 
-4. **Run the bot**
+4. **Set up Twitch API (Optional)**
+   
+   To fetch your schedule from Twitch:
+   
+   a. Create a Twitch Developer Application:
+      - Go to [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)
+      - Click "Register Your Application"
+      - Set a name for your app
+      - Set OAuth Redirect URL to `http://localhost` (not used but required)
+      - Set Category to "Application Integration"
+      - Get your Client ID and generate a Client Secret
+   
+   b. Add to your `.env` file:
+   ```
+   TWITCH_ENABLED=true
+   TWITCH_CLIENT_ID=your_twitch_client_id
+   TWITCH_CLIENT_SECRET=your_twitch_client_secret
+   TWITCH_USERNAME=your_twitch_username
+   ```
+
+5. **Run the bot**
    ```bash
    python main.py
    ```
 
-5. **Run tests (optional)**
+6. **Run tests (optional)**
    ```bash
    python run_tests.py
    ```
@@ -43,6 +64,11 @@ A Discord bot with various commands and features, built using discord.py.
    - Open your project settings in Railway
    - Add the `DISCORD_BOT_TOKEN` environment variable with your Discord bot token
    - Ensure the variable name is exactly `DISCORD_BOT_TOKEN`
+   - Optional: Add Twitch API integration variables:
+     - `TWITCH_ENABLED=true`
+     - `TWITCH_CLIENT_ID=your_twitch_client_id`
+     - `TWITCH_CLIENT_SECRET=your_twitch_client_secret`
+     - `TWITCH_USERNAME=your_twitch_username`
 
 4. **Deploy the app**
    - Railway will automatically deploy your app when you push to the repository
