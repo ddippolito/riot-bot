@@ -28,9 +28,12 @@ class TestScheduleCommand(BotTestCase):
         
     def test_embed_creation(self):
         """Test that the embed is created with the right data"""
+        # Get the default schedule from the fallback
+        schedule = self.cog.fallback_schedule
+        
         # Create the embed directly
         embed = EmbedBuilder.create_schedule_embed(
-            self.cog.schedule, 
+            schedule, 
             self.cog.monthly_event
         )
         
@@ -42,17 +45,17 @@ class TestScheduleCommand(BotTestCase):
         # Check that each day has a field
         day_fields = []
         for field in embed.fields:
-            for day in self.cog.schedule.keys():
+            for day in schedule.keys():
                 if day in field.name:
                     day_fields.append(day)
                     break
         
         # Verify all days are included
-        for day in self.cog.schedule.keys():
+        for day in schedule.keys():
             self.assertIn(day, day_fields, f"Missing field for {day}")
             
         # Check for monthly event field
-        monthly_fields = [field for field in embed.fields if "Monthly Special" in field.name]
+        monthly_fields = [field for field in embed.fields if "MONTHLY SPECIAL EVENT" in field.name]
         self.assertEqual(len(monthly_fields), 1, "Expected exactly one Monthly Special field")
         self.assertIn(self.cog.monthly_event, monthly_fields[0].value)
         
