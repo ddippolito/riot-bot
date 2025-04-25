@@ -25,7 +25,7 @@ class Config:
         self.twitch_username = os.getenv('TWITCH_USERNAME', '')
 
         # Discord role name for Twitch subscribers
-        self.subscriber_role_name = os.getenv('SUBSCRIBER_ROLE_NAME', 'Barbaporter')
+        self.subscriber_role_name = 'Sbarbatelli'
 
         # Fallback schedule (used if Twitch not enabled or API call fails)
         self.fallback_schedule = {
