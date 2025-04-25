@@ -24,6 +24,9 @@ class Config:
         self.twitch_client_secret = os.getenv('TWITCH_CLIENT_SECRET', '')
         self.twitch_username = os.getenv('TWITCH_USERNAME', '')
 
+        # Discord role name for Twitch subscribers
+        self.subscriber_role_name = os.getenv('SUBSCRIBER_ROLE_NAME', 'Barbaporter')
+
         # Fallback schedule (used if Twitch not enabled or API call fails)
         self.fallback_schedule = {
             "Tuesday": {"game": "Monster Hunter Wilds", "start": "4pm", "end": "8pm", "timezone": "UK time"},
