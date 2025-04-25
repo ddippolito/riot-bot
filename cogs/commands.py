@@ -11,7 +11,7 @@ class CommandsCog(commands.Cog):
 
     @app_commands.command(name="commands", description="View all available commands")
     async def list_commands(self, interaction: discord.Interaction):
-        """Display all available slash commands in an embed"""
+        """Display all available slash commands in an embed, with subscriber commands separated"""
         await interaction.response.defer(thinking=True)
         
         # Get all app commands from the bot
@@ -27,18 +27,51 @@ class CommandsCog(commands.Cog):
             color=discord.Color.blue()
         )
         
-        # Add each command to the embed
+        # Define subscriber-only commands
+        subscriber_commands = ["incinerate"]
+        
+        # Add a header for regular commands
+        embed.add_field(
+            name="🌟 REGULAR COMMANDS",
+            value="Available to everyone:",
+            inline=False
+        )
+        
+        # First add regular commands
         for cmd in app_commands_list:
             # Skip hidden commands (if any)
             if hasattr(cmd, 'hidden') and cmd.hidden:
                 continue
                 
-            # Add the command to the embed
+            # Skip subscriber commands for now
+            if cmd.name in subscriber_commands:
+                continue
+                
+            # Add the regular command to the embed
             embed.add_field(
                 name=f"/{cmd.name}",
                 value=cmd.description or "No description available",
                 inline=False
             )
+        
+        # Add a small spacer
+        embed.add_field(name="\u200b", value="\u200b", inline=False)
+        
+        # Add a header for subscriber commands
+        embed.add_field(
+            name="💎 SUBSCRIBER COMMANDS",
+            value="Available only to Twitch subscribers:",
+            inline=False
+        )
+        
+        # Now add subscriber commands
+        for cmd in app_commands_list:
+            if cmd.name in subscriber_commands:
+                embed.add_field(
+                    name=f"/{cmd.name} 👑",
+                    value=cmd.description or "No description available",
+                    inline=False
+                )
         
         # Send the embed
         await interaction.followup.send(embed=embed)

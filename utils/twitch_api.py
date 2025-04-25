@@ -133,7 +133,7 @@ class TwitchAPI:
             dict: Formatted schedule by day of week
         """
         formatted_schedule = {}
-        
+
         # Track which days have cancelled streams to fully exclude them
         cancelled_days = set()
 
