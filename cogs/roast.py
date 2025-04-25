@@ -81,11 +81,29 @@ class RoastCog(commands.Cog):
 
         # Check if the user has the subscriber role
         is_subscriber = False
+        username = interaction.user.name
+        user_id = interaction.user.id
+        print(f"[ROLE CHECK] User {username} (ID: {user_id}) attempting to use /incinerate")
+        print(f"[ROLE CHECK] Looking for subscriber role: '{subscriber_role_name}'")
+        
         if interaction.guild:
-            member = interaction.guild.get_member(interaction.user.id)
-            if member:
-                # Check if user has the subscriber role
-                is_subscriber = any(role.name == subscriber_role_name for role in member.roles)
+            try:
+                # Use interaction.user directly instead of trying to fetch the member again
+                member = interaction.user
+                if hasattr(member, 'roles'):
+                    user_roles = [role.name for role in member.roles]
+                    is_subscriber = any(role.name == subscriber_role_name for role in member.roles)
+                    print(f"[ROLE CHECK] User roles: {user_roles}")
+                    print(f"[ROLE CHECK] Has subscriber role: {is_subscriber}")
+                else:
+                    print(f"[ROLE CHECK] Member doesn't have roles attribute, trying alternate method")
+                    # Alternative: try to get the member directly from the command interaction
+                    is_subscriber = any(role.name == subscriber_role_name for role in interaction.user.roles)
+                    print(f"[ROLE CHECK] Has subscriber role (alternate check): {is_subscriber}")
+            except Exception as e:
+                print(f"[ROLE CHECK] Error checking roles: {str(e)}")
+        else:
+            print(f"[ROLE CHECK] No guild context available in interaction")
 
         # If not a subscriber, send a message explaining this is a subscriber-only feature
         if not is_subscriber:
