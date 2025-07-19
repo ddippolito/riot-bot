@@ -36,3 +36,9 @@ ENV/
 # Logs
 logs/
 *.log
+
+# Exports (contains sensitive subscriber data)
+exports/
+
+# Monthly automation setup (local machine specific)
+setup_monthly_export.sh
