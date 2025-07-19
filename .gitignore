@@ -42,3 +42,6 @@ exports/
 
 # Monthly automation setup (local machine specific)
 setup_monthly_export.sh
+
+# Local data files (contains sensitive follower data)
+data/
