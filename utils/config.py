@@ -34,6 +34,9 @@ class Config:
             "Friday": {"game": "Darkest Dungeon 2", "start": "4pm", "end": "8pm", "timezone": "UK time"},
             "Sunday": {"game": "Variety/D&D", "start": "6pm", "end": "10pm", "timezone": "UK time"}
         }
+        
+        # D&D One-Shot configuration
+        self.dnd_oneshot_enabled = os.getenv('DND_ONESHOT_ENABLED', 'true').lower() == 'true'
         self.monthly_event = "Monthly D&D One-Shot: Last Sunday of each month"
 
 # Create a single instance to be imported
