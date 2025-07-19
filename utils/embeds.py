@@ -39,6 +39,28 @@ class EmbedBuilder:
         )
         
         return embed
+
+    @staticmethod
+    def create_next_stream_embed_with_timestamp(stream_data):
+        """Create an embed showing the next upcoming stream with Discord timestamp"""
+        embed = discord.Embed(
+            title="📺 Next Stream",
+            description="Here's the next upcoming stream!",
+            color=discord.Color.purple()
+        )
+        # Set timestamp manually
+        embed.timestamp = datetime.datetime.now()
+        
+        # Add the field with stream details using Discord timestamp
+        embed.add_field(
+            name=f"🎮 {stream_data['game']}",
+            value=f"**{stream_data['title']}**\n"
+                  f"📅 {stream_data['discord_timestamp']}\n"
+                  f"⏰ {stream_data['discord_timestamp_relative']}",
+            inline=False
+        )
+        
+        return embed
         
     @staticmethod
     def create_schedule_embed(schedule, monthly_event, show_monthly_event=True):
