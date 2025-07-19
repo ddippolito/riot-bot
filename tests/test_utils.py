@@ -62,3 +62,65 @@ class BotTestCase(unittest.TestCase):
         self.guild = MockGuild()
         self.channel = MockChannel()
         self.interaction = MockInteraction(self.user, self.guild, self.channel)
+
+
+class TestConfig(unittest.TestCase):
+    """Test configuration loading and environment variables"""
+    
+    def test_dnd_oneshot_enabled_default(self):
+        """Test that DND_ONESHOT_ENABLED defaults to True"""
+        # Mock os.getenv to return None (not set)
+        import unittest.mock
+        from utils.config import Config
+        
+        with unittest.mock.patch('os.getenv') as mock_getenv:
+            def getenv_side_effect(key, default=None):
+                if key == 'DISCORD_BOT_TOKEN':
+                    return 'test_token'
+                elif key == 'DND_ONESHOT_ENABLED':
+                    return default  # Returns 'true' (the default)
+                else:
+                    return default
+            
+            mock_getenv.side_effect = getenv_side_effect
+            
+            config = Config()
+            self.assertTrue(config.dnd_oneshot_enabled)
+    
+    def test_dnd_oneshot_enabled_true(self):
+        """Test that DND_ONESHOT_ENABLED=true works correctly"""
+        import unittest.mock
+        from utils.config import Config
+        
+        with unittest.mock.patch('os.getenv') as mock_getenv:
+            def getenv_side_effect(key, default=None):
+                if key == 'DISCORD_BOT_TOKEN':
+                    return 'test_token'
+                elif key == 'DND_ONESHOT_ENABLED':
+                    return 'true'
+                else:
+                    return default
+            
+            mock_getenv.side_effect = getenv_side_effect
+            
+            config = Config()
+            self.assertTrue(config.dnd_oneshot_enabled)
+    
+    def test_dnd_oneshot_enabled_false(self):
+        """Test that DND_ONESHOT_ENABLED=false works correctly"""
+        import unittest.mock
+        from utils.config import Config
+        
+        with unittest.mock.patch('os.getenv') as mock_getenv:
+            def getenv_side_effect(key, default=None):
+                if key == 'DISCORD_BOT_TOKEN':
+                    return 'test_token'
+                elif key == 'DND_ONESHOT_ENABLED':
+                    return 'false'
+                else:
+                    return default
+            
+            mock_getenv.side_effect = getenv_side_effect
+            
+            config = Config()
+            self.assertFalse(config.dnd_oneshot_enabled)
