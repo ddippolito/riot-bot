@@ -45,3 +45,6 @@ setup_monthly_export.sh
 
 # Local data files (contains sensitive follower data)
 data/
+
+# Claude AI context files
+.claude/
