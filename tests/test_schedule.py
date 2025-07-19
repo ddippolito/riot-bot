@@ -31,10 +31,11 @@ class TestScheduleCommand(BotTestCase):
         # Get the default schedule from the fallback
         schedule = self.cog.fallback_schedule
         
-        # Create the embed directly
+        # Create the embed directly (with monthly event enabled)
         embed = EmbedBuilder.create_schedule_embed(
             schedule, 
-            self.cog.monthly_event
+            self.cog.monthly_event,
+            show_monthly_event=True
         )
         
         # Check basic embed properties
@@ -58,6 +59,38 @@ class TestScheduleCommand(BotTestCase):
         monthly_fields = [field for field in embed.fields if "MONTHLY SPECIAL EVENT" in field.name]
         self.assertEqual(len(monthly_fields), 1, "Expected exactly one Monthly Special field")
         self.assertIn(self.cog.monthly_event, monthly_fields[0].value)
+    
+    def test_embed_creation_without_monthly_event(self):
+        """Test that the embed is created without monthly event when disabled"""
+        # Get the default schedule from the fallback
+        schedule = self.cog.fallback_schedule
+        
+        # Create the embed with monthly event disabled
+        embed = EmbedBuilder.create_schedule_embed(
+            schedule, 
+            self.cog.monthly_event,
+            show_monthly_event=False
+        )
+        
+        # Check basic embed properties
+        self.assertEqual(embed.title, "📺 Weekly Stream Schedule")
+        self.assertIsInstance(embed.color, discord.Color)
+        
+        # Check that each day has a field
+        day_fields = []
+        for field in embed.fields:
+            for day in schedule.keys():
+                if day in field.name:
+                    day_fields.append(day)
+                    break
+        
+        # Verify all days are included
+        for day in schedule.keys():
+            self.assertIn(day, day_fields, f"Missing field for {day}")
+            
+        # Check that NO monthly event field exists
+        monthly_fields = [field for field in embed.fields if "MONTHLY SPECIAL EVENT" in field.name]
+        self.assertEqual(len(monthly_fields), 0, "Monthly event field should not exist when disabled")
         
 
 if __name__ == "__main__":
