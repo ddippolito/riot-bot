@@ -93,7 +93,28 @@ class ScheduleCog(commands.Cog):
         # Show typing indicator while fetching schedule
         await interaction.response.defer(thinking=True)
         
-        # Get the schedule (either from Twitch or fallback)
+        # Try to get next stream with Discord timestamp if Twitch is enabled
+        if self.twitch_enabled and self.twitch:
+            try:
+                # Run the Twitch API call in a separate thread to avoid blocking
+                loop = asyncio.get_running_loop()
+                next_stream_data, success = await loop.run_in_executor(
+                    None, 
+                    lambda: self.twitch.get_next_stream_with_timestamp(config.twitch_username)
+                )
+                
+                if success and next_stream_data:
+                    # Create embed with Discord timestamp
+                    embed = EmbedBuilder.create_next_stream_embed_with_timestamp(next_stream_data)
+                    embed.set_footer(text=f"Source: Twitch • Last updated: {datetime.datetime.now().strftime('%H:%M')}")
+                    await interaction.followup.send(embed=embed)
+                    return
+                else:
+                    print("Failed to get next stream from Twitch API, falling back to schedule")
+            except Exception as e:
+                print(f"Error fetching next stream from Twitch: {e}")
+        
+        # Fallback: Get the schedule (either from Twitch or fallback)
         schedule = await self.get_schedule()
         
         # Get current day and time

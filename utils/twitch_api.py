@@ -2,6 +2,8 @@ import os
 import requests
 import datetime
 import json
+import calendar
+import time
 from typing import Dict, List, Optional, Tuple
 
 class TwitchAPI:
@@ -229,3 +231,53 @@ class TwitchAPI:
         # Format for Discord
         formatted_schedule = self.format_schedule_for_discord(schedule)
         return formatted_schedule, True
+
+    def get_next_stream_with_timestamp(self, username: Optional[str] = None) -> Tuple[Optional[Dict], bool]:
+        """Get the next upcoming stream with Discord timestamp formatting
+        
+        Args:
+            username: Twitch username (optional if broadcaster_id is set)
+            
+        Returns:
+            tuple: (next stream data with discord timestamp, success flag)
+        """
+        # If username is provided, get broadcaster_id
+        if username and not self.broadcaster_id:
+            self.broadcaster_id = self.get_broadcaster_id(username)
+            if not self.broadcaster_id:
+                return None, False
+
+        # Get channel schedule
+        schedule = self.get_channel_schedule()
+        if not schedule:
+            return None, False
+
+        # Find the next upcoming stream
+        now = datetime.datetime.now(datetime.timezone.utc)
+        
+        for segment in schedule:
+            # Parse the start time
+            start_time_str = segment["start_time"]
+            start_time = datetime.datetime.fromisoformat(start_time_str.replace("Z", "+00:00"))
+            
+            # If this stream is in the future, it's our next stream
+            if start_time > now:
+                # Convert to Unix timestamp for Discord
+                unix_timestamp = int(calendar.timegm(start_time.timetuple()))
+                
+                # Get stream details
+                title = segment.get("title", "Untitled Stream")
+                category = segment.get("category", {}).get("name", "")
+                game_title = category or title
+                
+                return {
+                    "title": title,
+                    "game": game_title,
+                    "start_time": start_time_str,
+                    "unix_timestamp": unix_timestamp,
+                    "discord_timestamp": f"<t:{unix_timestamp}:F>",
+                    "discord_timestamp_relative": f"<t:{unix_timestamp}:R>"
+                }, True
+        
+        # No upcoming streams found
+        return None, False
