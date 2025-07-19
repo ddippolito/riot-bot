@@ -75,7 +75,7 @@ class ScheduleCog(commands.Cog):
         schedule = await self.get_schedule()
 
         # Use the embed builder to create our schedule embed
-        embed = EmbedBuilder.create_schedule_embed(schedule, self.monthly_event)
+        embed = EmbedBuilder.create_schedule_embed(schedule, self.monthly_event, config.dnd_oneshot_enabled)
 
         # Add source footer to indicate where schedule came from
         source = "Twitch" if self.twitch_enabled and schedule != self.fallback_schedule else "Default"
