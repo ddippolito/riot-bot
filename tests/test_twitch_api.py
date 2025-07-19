@@ -139,5 +139,54 @@ class TestTwitchAPI(BotTestCase):
         self.assertIn("Thursday", formatted_schedule)
         self.assertEqual(formatted_schedule["Thursday"]["game"], "Monster Hunter Wilds")
 
+    @patch('utils.twitch_api.TwitchAPI.get_broadcaster_id')
+    @patch('utils.twitch_api.TwitchAPI.get_channel_schedule')
+    def test_get_next_stream_with_timestamp(self, mock_get_schedule, mock_get_id):
+        """Test getting next stream with Discord timestamp formatting"""
+        # Mock the get_broadcaster_id to return a valid ID
+        mock_get_id.return_value = "12345678"
+
+        # Mock the get_channel_schedule to return a future stream
+        future_time = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)
+        future_time_str = future_time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        
+        mock_schedule = [
+            {
+                "id": "1234",
+                "start_time": future_time_str,
+                "end_time": (future_time + datetime.timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "title": "Test Stream",
+                "category": {"name": "Test Game"}
+            }
+        ]
+        mock_get_schedule.return_value = mock_schedule
+
+        # Call the get_next_stream_with_timestamp method
+        next_stream, success = self.twitch_api.get_next_stream_with_timestamp("test_streamer")
+
+        # Check that the method returns success
+        self.assertTrue(success)
+        self.assertIsNotNone(next_stream)
+        
+        # Check that the stream data contains the expected fields
+        self.assertEqual(next_stream["title"], "Test Stream")
+        self.assertEqual(next_stream["game"], "Test Game")
+        self.assertIn("discord_timestamp", next_stream)
+        self.assertIn("discord_timestamp_relative", next_stream)
+        self.assertIn("unix_timestamp", next_stream)
+        
+        # Check that Discord timestamp format is correct
+        self.assertTrue(next_stream["discord_timestamp"].startswith("<t:"))
+        self.assertTrue(next_stream["discord_timestamp"].endswith(":F>"))
+        self.assertTrue(next_stream["discord_timestamp_relative"].startswith("<t:"))
+        self.assertTrue(next_stream["discord_timestamp_relative"].endswith(":R>"))
+
+    def test_get_next_stream_with_timestamp_no_streams(self):
+        """Test getting next stream when no upcoming streams exist"""
+        # Test with no authentication (should fail gracefully)
+        next_stream, success = self.twitch_api.get_next_stream_with_timestamp("test_user")
+        self.assertIsNone(next_stream)
+        self.assertFalse(success)
+
 if __name__ == "__main__":
     unittest.main()
