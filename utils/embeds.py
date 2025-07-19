@@ -41,7 +41,7 @@ class EmbedBuilder:
         return embed
         
     @staticmethod
-    def create_schedule_embed(schedule, monthly_event):
+    def create_schedule_embed(schedule, monthly_event, show_monthly_event=True):
         """Create an embed showing the streaming schedule"""
         # Create a base embed
         embed = discord.Embed(
@@ -109,33 +109,34 @@ class EmbedBuilder:
             # Even smaller spacer - Hair Space character 
             embed.add_field(name="\u200a", value="", inline=False)
 
-        # Add the monthly event as a special highlight
-        # Calculate the last Sunday of the current month
-        year = today.year
-        month = today.month
-        last_day = calendar.monthrange(year, month)[1]
-        last_sunday = None
+        # Add the monthly event as a special highlight (if enabled)
+        if show_monthly_event:
+            # Calculate the last Sunday of the current month
+            year = today.year
+            month = today.month
+            last_day = calendar.monthrange(year, month)[1]
+            last_sunday = None
 
-        for day in range(last_day, 0, -1):
-            date = datetime.date(year, month, day)
-            if date.weekday() == 6:  # Sunday is 6 in Python's datetime
-                last_sunday = date
-                break
+            for day in range(last_day, 0, -1):
+                date = datetime.date(year, month, day)
+                if date.weekday() == 6:  # Sunday is 6 in Python's datetime
+                    last_sunday = date
+                    break
 
-        last_sunday_str = last_sunday.strftime("%d %b") if last_sunday else "TBD"
+            last_sunday_str = last_sunday.strftime("%d %b") if last_sunday else "TBD"
 
-        # Add a smaller divider before the monthly event
-        embed.add_field(
-            name="\u200a\u200a",
-            value="",
-            inline=False
-        )
+            # Add a smaller divider before the monthly event
+            embed.add_field(
+                name="\u200a\u200a",
+                value="",
+                inline=False
+            )
 
-        # Special formatting for the monthly event
-        embed.add_field(
-            name="🎲 MONTHLY SPECIAL EVENT",
-            value=f"**{monthly_event}**\n{last_sunday_str}",
-            inline=False
-        )
+            # Special formatting for the monthly event
+            embed.add_field(
+                name="🎲 MONTHLY SPECIAL EVENT",
+                value=f"**{monthly_event}**\n{last_sunday_str}",
+                inline=False
+            )
 
         return embed
