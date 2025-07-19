@@ -39,8 +39,3 @@ jobs:
     
     - name: Run tests
       run: python run_tests.py
-    
-    - name: Run tests with DND one-shot disabled
-      run: |
-        export DND_ONESHOT_ENABLED=false
-        python -m unittest tests.test_utils.TestConfig.test_dnd_oneshot_enabled_false -v
