@@ -136,3 +136,6 @@ When adding the bot to a server, ensure it has the following permissions:
 - Embed Links
 - Use Slash Commands
 - Read Message History
+
+
+## JUST HAVING FUN WITH NONNO
