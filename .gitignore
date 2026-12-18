@@ -48,3 +48,7 @@ data/
 
 # Claude AI context files
 .claude/
+
+# MCP config (contains API secrets) and local MCP servers
+.mcp.json
+mcp-servers/

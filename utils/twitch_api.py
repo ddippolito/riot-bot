@@ -5,6 +5,10 @@ import json
 import calendar
 import time
 from typing import Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
+
+# UK local time. Switches between GMT (winter) and BST (summer) by itself.
+UK_TZ = ZoneInfo("Europe/London")
 
 class TwitchAPI:
     """Client for interacting with the Twitch API"""
@@ -125,6 +129,11 @@ class TwitchAPI:
         print(f"Failed to get channel schedule: {response.status_code} - {response.text}")
         return []
 
+    @staticmethod
+    def _is_cancelled(segment: Dict) -> bool:
+        """Twitch marks a cancelled stream by filling in canceled_until"""
+        return segment.get("canceled_until") is not None
+
     def format_schedule_for_discord(self, schedule: List[Dict]) -> Dict[str, Dict]:
         """Format Twitch schedule segments for Discord display
 
@@ -136,50 +145,31 @@ class TwitchAPI:
         """
         formatted_schedule = {}
 
-        # Track which days have cancelled streams to fully exclude them
-        cancelled_days = set()
+        # Weekdays we have already decided on (shown or left out)
+        seen_days = set()
 
         # Sort segments by start time
         schedule.sort(key=lambda x: x.get("start_time", ""))
 
-        # First pass: identify cancelled streams and their days
+        # Only the next occurrence of each weekday counts. If that one is
+        # cancelled the weekday is left out. A cancellation further in the
+        # future does not touch the coming week.
         for segment in schedule:
-            # Check if stream is cancelled
-            if segment.get("is_canceled", False) or segment.get("canceled_until") is not None:
-                # Parse dates to identify which day is cancelled
-                start_time = datetime.datetime.fromisoformat(segment["start_time"].replace("Z", "+00:00"))
-                # Convert to UK time
-                uk_tz = datetime.timezone(datetime.timedelta(hours=1))  # BST, use 0 for GMT
-                start_time_uk = start_time.astimezone(uk_tz)
-                # Get day name
-                day_name = start_time_uk.strftime("%A")
-                # Add to cancelled days set
-                cancelled_days.add(day_name)
-                print(f"Skipping cancelled stream for {day_name}: {segment.get('title', 'Unknown')}")
-        
-        if cancelled_days:
-            print(f"Days that will be removed from schedule due to cancellations: {', '.join(sorted(cancelled_days))}")
-        
-        # Second pass: add only non-cancelled streams
-        for segment in schedule:
-            # Skip if already identified as cancelled
-            if segment.get("is_canceled", False) or segment.get("canceled_until") is not None:
-                continue
-                
-            # Parse date to get day
+            # Parse date to get day (in UK time)
             start_time = datetime.datetime.fromisoformat(segment["start_time"].replace("Z", "+00:00"))
-            uk_tz = datetime.timezone(datetime.timedelta(hours=1))
-            start_time_uk = start_time.astimezone(uk_tz)
+            start_time_uk = start_time.astimezone(UK_TZ)
             day_name = start_time_uk.strftime("%A")
-            
-            # Skip if this day is in the cancelled days set
-            if day_name in cancelled_days:
-                # Already logged in the first pass, no need to log again
+
+            if day_name in seen_days:
                 continue
-                
-            # End time is already parsed above, but we need it for formatting
+            seen_days.add(day_name)
+
+            if self._is_cancelled(segment):
+                print(f"Skipping cancelled stream for {day_name}: {segment.get('title', 'Unknown')}")
+                continue
+
             end_time = datetime.datetime.fromisoformat(segment["end_time"].replace("Z", "+00:00"))
-            end_time_uk = end_time.astimezone(uk_tz)
+            end_time_uk = end_time.astimezone(UK_TZ)
 
             # Format times in cleaner format (just hour - no leading zeros)
             start_str = start_time_uk.strftime("%I%p").lower().lstrip("0")
@@ -196,15 +186,14 @@ class TwitchAPI:
                 game_title = game_title[:27] + "..."
 
             # Add to formatted schedule
-            if day_name not in formatted_schedule:
-                formatted_schedule[day_name] = {
-                    "game": game_title,
-                    "start": start_str,
-                    "end": end_str,
-                    "timezone": "UK time",
-                    "date": start_time_uk.strftime("%d %b"),  # Store date for sorting later
-                    "timestamp": start_time_uk  # Store full timestamp for sorting
-                }
+            formatted_schedule[day_name] = {
+                "game": game_title,
+                "start": start_str,
+                "end": end_str,
+                "timezone": "UK time",
+                "date": start_time_uk.strftime("%d %b"),  # Store date for sorting later
+                "timestamp": start_time_uk  # Store full timestamp for sorting
+            }
 
         return formatted_schedule
 
@@ -256,6 +245,10 @@ class TwitchAPI:
         now = datetime.datetime.now(datetime.timezone.utc)
         
         for segment in schedule:
+            # A cancelled stream is not the next stream
+            if self._is_cancelled(segment):
+                continue
+
             # Parse the start time
             start_time_str = segment["start_time"]
             start_time = datetime.datetime.fromisoformat(start_time_str.replace("Z", "+00:00"))
