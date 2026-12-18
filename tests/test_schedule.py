@@ -26,6 +26,44 @@ class TestScheduleCommand(BotTestCase):
         self.assertEqual(command.name, "schedule")
         self.assertEqual(command.description, "View the weekly streaming schedule")
         
+    def _startup_log(self, authenticate):
+        """Run the startup check with a fake Twitch client and return what was printed"""
+        import asyncio, io
+        from contextlib import redirect_stdout
+        from unittest.mock import MagicMock
+        self.cog.twitch_enabled = True
+        self.cog.twitch = MagicMock()
+        self.cog.twitch.authenticate = authenticate
+        out = io.StringIO()
+        with redirect_stdout(out):
+            asyncio.run(self.cog.cog_load())
+        return out.getvalue()
+
+    def test_startup_logs_twitch_auth_ok(self):
+        """Startup logs OK when Twitch accepts the credentials"""
+        self.assertIn("Twitch auth OK", self._startup_log(lambda: True))
+
+    def test_startup_logs_twitch_auth_failed(self):
+        """Startup logs FAILED when Twitch rejects the credentials"""
+        self.assertIn("Twitch auth FAILED", self._startup_log(lambda: False))
+
+    def test_startup_logs_twitch_auth_failed_on_network_error(self):
+        """Startup logs FAILED and does not crash when Twitch cannot be reached"""
+        def boom():
+            raise ConnectionError("no network")
+        log = self._startup_log(boom)
+        self.assertIn("Twitch auth FAILED: ConnectionError", log)
+
+    def test_startup_skips_check_when_twitch_disabled(self):
+        """No check and no log line when Twitch is switched off"""
+        import asyncio, io
+        from contextlib import redirect_stdout
+        self.cog.twitch_enabled = False
+        out = io.StringIO()
+        with redirect_stdout(out):
+            asyncio.run(self.cog.cog_load())
+        self.assertEqual(out.getvalue(), "")
+
     def test_embed_creation(self):
         """Test that the embed is created with the right data"""
         # Get the default schedule from the fallback

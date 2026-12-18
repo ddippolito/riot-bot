@@ -35,6 +35,18 @@ class ScheduleCog(commands.Cog):
             self.twitch = None
             print("Twitch API integration disabled, using fallback schedule")
 
+    async def cog_load(self):
+        """Check the Twitch credentials once at startup and log the result"""
+        if not self.twitch_enabled:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+            ok = await loop.run_in_executor(None, self.twitch.authenticate)
+        except Exception as e:
+            print(f"Twitch auth FAILED: {type(e).__name__}")
+            return
+        print("Twitch auth OK" if ok else "Twitch auth FAILED: Twitch rejected the client ID or secret")
+
     async def get_schedule(self) -> Dict:
         """Get the schedule, either from Twitch API or fallback"""
         now = datetime.datetime.now()
