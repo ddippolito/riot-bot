@@ -261,9 +261,9 @@ class TestTwitchAPI(BotTestCase):
         self.assertTrue(next_stream["discord_timestamp_relative"].startswith("<t:"))
         self.assertTrue(next_stream["discord_timestamp_relative"].endswith(":R>"))
 
-    def test_get_next_stream_with_timestamp_no_streams(self):
-        """Test getting next stream when no upcoming streams exist"""
-        # Test with no authentication (should fail gracefully)
+    @patch('utils.twitch_api.TwitchAPI.get_broadcaster_id', return_value=None)
+    def test_get_next_stream_with_timestamp_no_streams(self, mock_get_id):
+        """Test getting next stream when the channel cannot be found"""
         next_stream, success = self.twitch_api.get_next_stream_with_timestamp("test_user")
         self.assertIsNone(next_stream)
         self.assertFalse(success)

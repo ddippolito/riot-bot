@@ -29,10 +29,9 @@ class Config:
 
         # Fallback schedule (used if Twitch not enabled or API call fails)
         self.fallback_schedule = {
-            "Tuesday": {"game": "Monster Hunter Wilds", "start": "4pm", "end": "8pm", "timezone": "UK time"},
-            "Thursday": {"game": "Monster Hunter Wilds", "start": "4pm", "end": "8pm", "timezone": "UK time"},
-            "Friday": {"game": "Darkest Dungeon 2", "start": "4pm", "end": "8pm", "timezone": "UK time"},
-            "Sunday": {"game": "Variety/D&D", "start": "6pm", "end": "10pm", "timezone": "UK time"}
+            "Wednesday": {"game": "ELDEN RING NIGHTREIGN", "start": "4pm", "end": "9pm", "timezone": "UK time"},
+            "Thursday": {"game": "ELDEN RING NIGHTREIGN", "start": "4pm", "end": "8pm", "timezone": "UK time"},
+            "Friday": {"game": "ELDEN RING NIGHTREIGN", "start": "4pm", "end": "10pm", "timezone": "UK time"}
         }
         
         # D&D One-Shot configuration

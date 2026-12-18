@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 load_dotenv()
 
 from utils.twitch_api import TwitchAPI
+from dotenv import set_key
 
 
 class UnfollowTracker:
@@ -40,6 +41,7 @@ class UnfollowTracker:
         self.client_secret = os.getenv('TWITCH_CLIENT_SECRET')
         self.username = os.getenv('TWITCH_USERNAME')
         self.user_access_token = os.getenv('TWITCH_USER_ACCESS_TOKEN')
+        self.refresh_token = os.getenv('TWITCH_REFRESH_TOKEN')
         
         if not all([self.client_id, self.client_secret, self.username]):
             raise ValueError("Missing required environment variables: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, TWITCH_USERNAME")
@@ -51,6 +53,9 @@ class UnfollowTracker:
             print("   - channel:read:subscriptions")
             print("   - moderator:read:followers")
             raise ValueError("Missing TWITCH_USER_ACCESS_TOKEN environment variable")
+        
+        # Try to validate and refresh token if needed
+        self.user_access_token = self._ensure_valid_token()
         
         # Initialize Twitch API client for getting broadcaster ID
         self.twitch = TwitchAPI(
@@ -75,6 +80,62 @@ class UnfollowTracker:
         print(f"🎯 Tracking followers for: {self.username}")
         print(f"📊 Broadcaster ID: {self.broadcaster_id}")
         print(f"🔑 Using User Access Token for follower data access")
+
+    def _ensure_valid_token(self) -> str:
+        """Validate current token and refresh if needed"""
+        # First check if current token is valid
+        headers = {'Authorization': f'Bearer {self.user_access_token}'}
+        response = requests.get('https://id.twitch.tv/oauth2/validate', headers=headers)
+        
+        if response.status_code == 200:
+            token_info = response.json()
+            expires_in = token_info.get('expires_in', 0)
+            if expires_in > 60:  # Token still valid for more than 1 minute
+                return self.user_access_token
+            print("⚠️  Token expiring soon, refreshing...")
+        else:
+            print("⚠️  Current token invalid, attempting refresh...")
+        
+        # Try to refresh using refresh token
+        if self.refresh_token:
+            new_token = self._refresh_token()
+            if new_token:
+                return new_token
+        
+        # If we get here, we couldn't refresh
+        print("❌ Token expired and refresh failed!")
+        print("   Please generate a new token manually:")
+        print("   twitch token -u -s 'channel:read:subscriptions moderator:read:followers'")
+        sys.exit(1)
+    
+    def _refresh_token(self) -> str:
+        """Refresh the access token using the refresh token"""
+        print("🔄 Refreshing access token...")
+        
+        response = requests.post('https://id.twitch.tv/oauth2/token', data={
+            'grant_type': 'refresh_token',
+            'refresh_token': self.refresh_token,
+            'client_id': self.client_id,
+            'client_secret': self.client_secret
+        })
+        
+        if response.status_code == 200:
+            token_data = response.json()
+            new_access_token = token_data['access_token']
+            new_refresh_token = token_data.get('refresh_token', self.refresh_token)
+            
+            # Update .env file
+            env_path = '.env'
+            set_key(env_path, 'TWITCH_USER_ACCESS_TOKEN', new_access_token)
+            if new_refresh_token != self.refresh_token:
+                set_key(env_path, 'TWITCH_REFRESH_TOKEN', new_refresh_token)
+            
+            print("✅ Token refreshed successfully!")
+            return new_access_token
+        else:
+            print(f"❌ Failed to refresh token: {response.status_code}")
+            print(f"   Response: {response.text}")
+            return None
 
     def _get_db_path(self) -> str:
         """Get the path to the SQLite database file"""

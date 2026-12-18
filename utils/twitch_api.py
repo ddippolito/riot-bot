@@ -10,6 +10,9 @@ from zoneinfo import ZoneInfo
 # UK local time. Switches between GMT (winter) and BST (summer) by itself.
 UK_TZ = ZoneInfo("Europe/London")
 
+# Seconds to wait for Twitch before giving up
+REQUEST_TIMEOUT = 10
+
 class TwitchAPI:
     """Client for interacting with the Twitch API"""
 
@@ -40,7 +43,7 @@ class TwitchAPI:
             "grant_type": "client_credentials"
         }
 
-        response = requests.post(url, params=params)
+        response = requests.post(url, params=params, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 200:
             data = response.json()
@@ -82,7 +85,7 @@ class TwitchAPI:
         }
         params = {"login": username}
 
-        response = requests.get(url, headers=headers, params=params)
+        response = requests.get(url, headers=headers, params=params, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 200:
             data = response.json()
@@ -118,7 +121,7 @@ class TwitchAPI:
         }
         params = {"broadcaster_id": broadcaster_id}
 
-        response = requests.get(url, headers=headers, params=params)
+        response = requests.get(url, headers=headers, params=params, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 200:
             data = response.json()

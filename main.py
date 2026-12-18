@@ -66,10 +66,6 @@ if __name__ == "__main__":
             print("Check your environment variables and ensure DISCORD_BOT_TOKEN is set.")
             sys.exit(1)
             
-        # Log successful token loading (without showing the actual token)
-        token_preview = f"{config.token[:5]}...{config.token[-5:]}" if len(config.token) > 15 else "[HIDDEN]"
-        print(f"Using token: {token_preview}")
-        
         # Run the bot
         bot.run(config.token)
     except Exception as e:
